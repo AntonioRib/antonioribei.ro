@@ -28,6 +28,10 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
+      - name: Check Astro and TypeScript
+        run: npm run check
+      - name: Check formatting
+        run: npm run format:check
       - name: Build website
         run: npm run build
       - name: Get Id Token
