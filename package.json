@@ -8,9 +8,18 @@
     "npm": ">=9.6.5"
   },
   "scripts": {
+    "check": "astro check",
+    "format": "prettier --write src public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
+    "format:check": "prettier --check src public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.3",
+    "prettier": "^3.6.2",
+    "prettier-plugin-astro": "^0.14.1"
   },
   "dependencies": {
     "astro": "^7.3.5"

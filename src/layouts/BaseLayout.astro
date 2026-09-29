@@ -1,0 +1,233 @@
+---
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fafafa" />
+    <title>{title}</title>
+    <style is:global>
+      :root {
+        color-scheme: light;
+        --background: #fafafa;
+        --text: #272e29;
+        --muted: #636b61;
+        --accent: #486344;
+        --surface: #eeeeee;
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        background: var(--background);
+        color: var(--text);
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --background: #181c19;
+        --text: #eeeee6;
+        --muted: #a8b0a3;
+        --accent: #acc397;
+        --surface: #242c24;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100svh;
+        margin: 0;
+      }
+      .site-main {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 5px;
+      }
+      button {
+        font: inherit;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 6px;
+      }
+      ::selection {
+        background: var(--accent);
+        color: var(--background);
+      }
+      .shell {
+        width: min(1120px, calc(100% - 96px));
+        margin-inline: auto;
+      }
+      .mono {
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+      .skip-link {
+        position: absolute;
+        top: -100px;
+        left: 24px;
+        padding: 8px 14px;
+        background: var(--background);
+        color: var(--text);
+        border: 1px solid var(--muted);
+        border-radius: 999px;
+        font-size: 12px;
+        line-height: 1.5;
+        text-decoration: none;
+        z-index: 2;
+      }
+      .skip-link:focus {
+        top: 24px;
+      }
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-block: 24px;
+      }
+      #theme-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        color: var(--muted);
+        background: none;
+        border: 0;
+        border-radius: 50%;
+        padding: 0;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      #theme-toggle:hover {
+        background: var(--surface);
+        color: var(--text);
+      }
+      #theme-toggle[hidden] {
+        display: none;
+      }
+      .theme-icon {
+        width: 13px;
+        height: 13px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+      }
+      .site-footer {
+        padding-block: 24px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      @media (max-width: 600px) {
+        .shell {
+          width: calc(100% - 40px);
+        }
+        .site-header {
+          padding-block: 22px;
+        }
+        .site-footer {
+          line-height: 1.6;
+        }
+      }
+    </style>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+        let preference = null;
+        try {
+          // Storage may be blocked; the system preference still works without it.
+          preference = localStorage.getItem("theme");
+        } catch (error) {
+          console.warn("Theme preference storage is unavailable.", error);
+        }
+
+        // Keep CSS theme selection, the accessible toggle state, and browser chrome in sync.
+        function applyTheme(dark) {
+          root.dataset.theme = dark ? "dark" : "light";
+          document
+            .querySelector("#theme-toggle")
+            ?.setAttribute("aria-pressed", String(dark));
+          // Read the background from CSS so theme colors have one source of truth.
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute(
+              "content",
+              getComputedStyle(root).getPropertyValue("--background").trim(),
+            );
+        }
+
+        // Apply before first paint; attach the control once its markup exists.
+        applyTheme(
+          preference === "dark" ||
+            (preference !== "light" && systemTheme.matches),
+        );
+
+        // The head script runs before the button exists; reveal it only when it is usable.
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            const toggle = document.querySelector("#theme-toggle");
+            if (toggle instanceof HTMLButtonElement) {
+              toggle.hidden = false;
+              toggle.setAttribute(
+                "aria-pressed",
+                String(root.dataset.theme === "dark"),
+              );
+              toggle.addEventListener("click", () => {
+                const dark = root.dataset.theme !== "dark";
+                // Keep the choice for this visit even if saving it for future visits fails.
+                preference = dark ? "dark" : "light";
+                applyTheme(dark);
+                try {
+                  localStorage.setItem("theme", preference);
+                } catch (error) {
+                  console.warn("Theme preference could not be saved.", error);
+                }
+              });
+            }
+          },
+          { once: true },
+        );
+
+        // Follow live system changes only until the visitor explicitly chooses a theme.
+        systemTheme.addEventListener("change", (event) => {
+          if (preference !== "light" && preference !== "dark")
+            applyTheme(event.matches);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header shell">
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Dark mode"
+        title="Toggle dark mode"
+        aria-pressed="false"
+        hidden
+      >
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </header>
+    <main id="main" class="site-main shell">
+      <slot />
+    </main>
+    <footer class="site-footer shell mono">
+      <span>© {new Date().getFullYear()} António Ribeiro</span>
+    </footer>
+  </body>
+</html>
