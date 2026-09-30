@@ -1,15 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const name = "António Ribeiro";
 ---
 
 <BaseLayout
-  title="António Ribeiro"
-  description="António Ribeiro's personal website. Coming soon."
+  title={name}
+  description={`${name}'s personal website. Coming soon.`}
+  name={name}
 >
   <section class="hero" aria-labelledby="page-title">
     <h1 id="page-title">
-      <span class="sr-only">António Ribeiro</span>
-      <span class="typed-name" aria-hidden="true">António Ribeiro</span><span
+      <span class="sr-only">{name}.</span>
+      <span class="typed-name" aria-hidden="true">{name}.</span><span
         class="cursor"
         aria-hidden="true"></span>
     </h1>

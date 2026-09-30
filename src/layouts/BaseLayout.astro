@@ -2,9 +2,10 @@
 interface Props {
   title: string;
   description: string;
+  name: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, name } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,7 +23,9 @@ const { title, description } = Astro.props;
         --background: #fafafa;
         --text: #272e29;
         --muted: #636b61;
-        --accent: #486344;
+        --green-dark: #486344;
+        --favicon-badge: #3a5037;
+        --accent: var(--green-dark);
         --surface: #eeeeee;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
         background: var(--background);
@@ -145,6 +148,52 @@ const { title, description } = Astro.props;
       (() => {
         const root = document.documentElement;
         const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+        const favicon = document.querySelector('link[rel="icon"]');
+        let faviconSvg = null;
+
+        // Let the SVG select its artwork using the page theme and shared colors.
+        function updateFavicon() {
+          if (!faviconSvg || !favicon) return;
+          const colors = getComputedStyle(root);
+          faviconSvg.setAttribute("data-theme", root.dataset.theme);
+          faviconSvg.style.setProperty(
+            "--favicon-accent",
+            colors.getPropertyValue("--accent").trim(),
+          );
+          faviconSvg.style.setProperty(
+            "--favicon-background",
+            colors.getPropertyValue("--favicon-badge").trim(),
+          );
+          favicon.setAttribute(
+            "href",
+            `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(faviconSvg))}`,
+          );
+        }
+
+        // Keep the original browser-themed icon as a fallback if loading fails.
+        fetch("/favicon.svg")
+          .then((response) => {
+            if (!response.ok)
+              throw new Error(`Favicon request failed: ${response.status}`);
+            return response.text();
+          })
+          .then((source) => {
+            const svg = new DOMParser().parseFromString(
+              source,
+              "image/svg+xml",
+            );
+            if (
+              svg.querySelector("parsererror") ||
+              !svg.querySelector("svg .letters")
+            ) {
+              throw new Error("Favicon SVG is invalid or missing its letters.");
+            }
+            faviconSvg = svg.documentElement;
+            updateFavicon();
+          })
+          .catch((error) =>
+            console.warn("Favicon theme could not be synchronized.", error),
+          );
         let preference = null;
         try {
           // Storage may be blocked; the system preference still works without it.
@@ -166,6 +215,7 @@ const { title, description } = Astro.props;
               "content",
               getComputedStyle(root).getPropertyValue("--background").trim(),
             );
+          updateFavicon();
         }
 
         // Apply before first paint; attach the control once its markup exists.
@@ -227,7 +277,7 @@ const { title, description } = Astro.props;
       <slot />
     </main>
     <footer class="site-footer shell mono">
-      <span>© {new Date().getFullYear()} António Ribeiro</span>
+      <span>© {new Date().getFullYear()} {name}</span>
     </footer>
   </body>
 </html>
