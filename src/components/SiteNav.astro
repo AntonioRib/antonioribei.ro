@@ -1,0 +1,113 @@
+<nav
+  class="site-nav"
+  aria-label="Navigation preview"
+  hidden={!import.meta.env.DEV}
+>
+  <a href="/" aria-current="page">Home</a>
+  <a href="#projects">Projects</a>
+  <a href="#blog">Blog</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<style>
+  .site-nav[hidden] {
+    display: none;
+  }
+  .site-nav {
+    position: relative;
+    display: flex;
+    gap: clamp(16px, 3vw, 28px);
+    margin-right: auto;
+    font-size: 13px;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .site-nav a:hover,
+  .site-nav a[aria-current] {
+    color: var(--text);
+  }
+  .site-nav a[aria-current] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 7px;
+  }
+  .site-nav[data-indicator] a[aria-current] {
+    /* Replace the static underline only after the moving indicator is positioned. */
+    text-decoration: none;
+  }
+  .site-nav[data-indicator]::after {
+    content: "";
+    position: absolute;
+    bottom: 8px;
+    left: 0;
+    width: var(--indicator-width);
+    height: 1px;
+    background: var(--text);
+    transform: translateX(var(--indicator-left));
+    /* Overshooting curves and a delayed width change give the line its elastic feel. */
+    transition:
+      transform 420ms cubic-bezier(0.34, 1.85, 0.5, 1),
+      width 350ms cubic-bezier(0.34, 2.3, 0.5, 1) 60ms;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-nav[data-indicator]::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Static hosting cannot read request queries at build time; reveal the preview in the browser.
+  if (
+    import.meta.env.DEV ||
+    new URLSearchParams(window.location.search).get("nav") === "true"
+  ) {
+    const nav = document.querySelector<HTMLElement>(".site-nav");
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".site-nav a"),
+    );
+    if (nav && links.length) {
+      // Keep the runtime preview flag when returning Home, including in a new tab.
+      const homeUrl = window.location.pathname + window.location.search;
+      links[0].href = homeUrl;
+      nav.hidden = false;
+      const updatePreview = () => {
+        const selected =
+          links.find((link) => link.hash === window.location.hash) ?? links[0];
+        links.forEach((link) => {
+          if (link === selected)
+            link.setAttribute("aria-current", link.hash ? "true" : "page");
+          else link.removeAttribute("aria-current");
+        });
+        nav.style.setProperty("--indicator-left", `${selected.offsetLeft}px`);
+        nav.style.setProperty("--indicator-width", `${selected.offsetWidth}px`);
+        nav.dataset.indicator = "";
+      };
+      // Return to the homepage URL without restarting the preview or animation.
+      links[0].addEventListener("click", (event) => {
+        // Preserve native modified-click behavior, such as opening Home in a new tab.
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        if (window.location.hash) window.history.pushState(null, "", homeUrl);
+        updatePreview();
+      });
+      updatePreview();
+      window.addEventListener("hashchange", updatePreview);
+      window.addEventListener("popstate", updatePreview);
+      new ResizeObserver(updatePreview).observe(nav);
+    }
+  }
+</script>

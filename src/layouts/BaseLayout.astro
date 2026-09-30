@@ -1,4 +1,6 @@
 ---
+import SiteNav from "../components/SiteNav.astro";
+
 interface Props {
   title: string;
   description: string;
@@ -97,9 +99,11 @@ const { title, description, name } = Astro.props;
         display: flex;
         align-items: center;
         justify-content: flex-end;
+        gap: 16px;
         padding-block: 24px;
       }
       #theme-toggle {
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -262,6 +266,7 @@ const { title, description, name } = Astro.props;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header shell">
+      <SiteNav />
       <button
         id="theme-toggle"
         type="button"
