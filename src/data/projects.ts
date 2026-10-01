@@ -1,52 +1,53 @@
 export interface Project {
   id: string;
   name: string;
-  category: string;
   status: string;
   summary: string;
-  details: string;
-  technologies: string[];
-  links?: { label: string; href: string }[];
+  draft?: boolean;
+  links?: { label: "Source" | "Demo" | "Read thesis"; href: string }[];
 }
 
-// Copy an entry to add a project. Array order is display order; links are optional.
-// The homepage shows name, status, summary, and links; other fields are for future detail views.
-// Keep private repository URLs and personal data out of this public content.
+// Copy an entry to add a project. Array order is display order; Home shows the first three.
+// Set draft: true for local-only entries, excluded from production builds.
+// Links are optional: do not add private repository URLs or unverified demos.
 export const projects: Project[] = [
   {
     id: "queuetunes",
     name: "QueueTunes",
-    category: "Personal tool",
-    status: "Preview",
-    summary: "A little music between the podcasts.",
-    details:
-      "A tool for mixing songs from a chosen playlist into a Spotify podcast queue, without adding every track by hand.",
-    technologies: ["React", "TypeScript", "Node.js", "Spotify API"],
+    status: "Personal tool",
+    summary:
+      "Mix music into a Spotify podcast queue without adding every song by hand.",
+    links: [
+      { label: "Source", href: "https://github.com/AntonioRib/queueTunes" },
+      {
+        label: "Demo",
+        href: "https://happy-ground-0d8a70103.4.azurestaticapps.net/",
+      },
+    ],
   },
   {
     id: "event-copier",
     name: "Event Copier",
-    category: "Personal tool",
-    status: "Preview",
-    summary: "Move plans between calendars, not by hand.",
-    details:
-      "A Google Calendar add-on and mobile-friendly web app for copying events between calendars, with duplicate prevention and undo.",
-    technologies: ["JavaScript", "Google Apps Script", "Google Calendar"],
+    status: "Personal tool",
+    summary:
+      "Copy events between Google calendars, with duplicate prevention and undo.",
+    links: [
+      { label: "Source", href: "https://github.com/AntonioRib/event-copier" },
+    ],
   },
   {
     id: "trusted-cloud",
     name: "Trusted Cloud Computing",
-    category: "MSc research",
-    status: "Research prototype",
-    summary: "Exploring trust in cloud administration.",
-    details:
-      "A thesis prototype exploring how cloud infrastructure can support administration and auditing while protecting user data privacy.",
-    technologies: ["C/C++", "Intel SGX", "TPM", "Docker"],
+    status: "MSc thesis",
+    summary:
+      "My MSc thesis: exploring how cloud systems can support administration and auditing while protecting user data.",
     links: [
-      {
-        label: "Source on GitHub",
-        href: "https://github.com/AntonioRib/TME-CPS",
-      },
+      { label: "Source", href: "https://github.com/AntonioRib/TME-CPS" },
+      { label: "Read thesis", href: "/thesis.pdf" },
     ],
   },
 ];
+
+export function getVisibleProjects(includeDrafts = false): Project[] {
+  return projects.filter((project) => includeDrafts || !project.draft);
+}

@@ -1,8 +1,18 @@
-<nav class="site-nav" aria-label="Main navigation" data-preview-only>
-  <a href="#home" aria-current="location">Home</a>
-  <a href="#projects">Projects</a>
-  <a href="#blog">Blog</a>
-  <a href="#contact">Contact</a>
+---
+const isHome = Astro.url.pathname === "/";
+---
+
+<nav class="site-nav" aria-label="Main navigation">
+  <a
+    href={isHome ? "#home" : "/#home"}
+    aria-current={isHome ? "location" : undefined}>Home</a
+  >
+  <a
+    href={isHome ? "#projects" : "/projects"}
+    aria-current={!isHome ? "page" : undefined}>Projects</a
+  >
+  <a href={isHome ? "#blog" : "/#blog"}>Blog</a>
+  <a href={isHome ? "#contact" : "/#contact"}>Contact</a>
 </nav>
 
 <style>
@@ -58,8 +68,9 @@
     document.querySelectorAll<HTMLAnchorElement>(".site-nav a"),
   );
   const sections = links.map((link) =>
-    document.querySelector<HTMLElement>(link.hash),
+    link.hash ? document.querySelector<HTMLElement>(link.hash) : null,
   );
+  const isHome = window.location.pathname === "/";
   const header = document.querySelector<HTMLElement>(".site-header");
   const nav = document.querySelector<HTMLElement>(".site-nav");
   let pending = false;
@@ -69,7 +80,8 @@
 
   function selectLink(active: number) {
     links.forEach((link, index) => {
-      if (index === active) link.setAttribute("aria-current", "location");
+      if (index === active)
+        link.setAttribute("aria-current", isHome ? "location" : "page");
       else link.removeAttribute("aria-current");
     });
     const selected = links[active];
@@ -96,6 +108,7 @@
   }
 
   function followDestination(hash: string) {
+    if (!isHome) return;
     const index = links.findIndex((link) => link.hash === hash);
     if (index < 0) return;
     destination = index;
@@ -105,6 +118,10 @@
 
   function updateNavigation() {
     pending = false;
+    if (!isHome) {
+      selectLink(1);
+      return;
+    }
     if (destination !== undefined) {
       selectLink(destination);
       return;

@@ -12,7 +12,7 @@ const { id, title, placeholder = false } = Astro.props;
   class:list={["content-section", { placeholder }]}
   aria-labelledby={`${id}-title`}
 >
-  <h2 id={`${id}-title`}>{title}</h2>
+  <h2 id={`${id}-title`}>{title}.</h2>
   <slot />
 </section>
 

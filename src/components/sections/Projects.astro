@@ -1,7 +1,19 @@
 ---
 import Section from "./Section.astro";
+import ProjectList from "../ProjectList.astro";
+import ProjectLinks from "../ProjectLinks.astro";
+import { getVisibleProjects } from "../../data/projects";
+
+const projects = getVisibleProjects(import.meta.env.DEV);
 ---
 
-<Section id="projects" title="Projects" placeholder>
-  <p>Projects to be added. Coming soon.</p>
+<Section id="projects" title="Projects">
+  {
+    projects.length > 0 ? (
+      <ProjectList projects={projects.slice(0, 3)} />
+    ) : (
+      <p>Projects coming soon.</p>
+    )
+  }
+  <ProjectLinks showArchive={projects.length > 3} />
 </Section>

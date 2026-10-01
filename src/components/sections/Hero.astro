@@ -156,12 +156,7 @@ const { name } = Astro.props;
     });
   }
 
-  if (
-    heroName &&
-    floatingName &&
-    brand &&
-    document.documentElement.hasAttribute("data-preview")
-  ) {
+  if (heroName && floatingName && brand) {
     const source = heroName;
     const floating = floatingName;
     const target = brand;

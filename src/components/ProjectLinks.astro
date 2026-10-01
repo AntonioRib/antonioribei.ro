@@ -1,0 +1,39 @@
+---
+interface Props {
+  showArchive?: boolean;
+}
+const { showArchive = false } = Astro.props;
+---
+
+<div class="project-links">
+  {
+    showArchive && (
+      <a class="archive-link" href="/projects">
+        All projects <span aria-hidden="true">→</span>
+      </a>
+    )
+  }
+  <a href="https://github.com/AntonioRib"
+    >More on GitHub <span aria-hidden="true">↗</span></a
+  >
+</div>
+
+<style>
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin-top: 20px;
+  }
+  a {
+    display: inline-block;
+    min-height: 44px;
+    padding-block: 12px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .archive-link,
+  a:hover {
+    color: var(--accent);
+  }
+</style>
