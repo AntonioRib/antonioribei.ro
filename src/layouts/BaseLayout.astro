@@ -177,7 +177,7 @@ const { title, description, name } = Astro.props;
         color: var(--muted);
         font-size: 11px;
       }
-      @media (max-width: 600px) {
+      @media (max-width: 760px) {
         html {
           scroll-padding-top: 140px;
         }
@@ -192,15 +192,19 @@ const { title, description, name } = Astro.props;
         }
         .site-brand {
           grid-column: 1;
-          grid-row: 1;
+          grid-row: 2;
           padding-block: 10px;
         }
         .site-header nav {
+          /* Keep links above the name's scroll path into the second row. */
           grid-column: 1 / -1;
-          grid-row: 2;
+          grid-row: 1;
         }
         #theme-toggle {
           grid-column: 2;
+          grid-row: 2;
+        }
+        :root:not([data-preview]) #theme-toggle {
           grid-row: 1;
         }
         .site-footer {
