@@ -1,0 +1,44 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  placeholder?: boolean;
+}
+const { id, title, placeholder = false } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={["content-section", { placeholder }]}
+  aria-labelledby={`${id}-title`}
+>
+  <h2 id={`${id}-title`}>{title}</h2>
+  <slot />
+</section>
+
+<style>
+  .content-section {
+    padding-block: 56px;
+    border-top: 1px solid var(--surface);
+  }
+  h2 {
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    margin: 0 0 28px;
+  }
+  .placeholder {
+    min-height: 240px;
+  }
+  .placeholder > :global(p) {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.7;
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .content-section {
+      padding-block: 36px;
+    }
+  }
+</style>

@@ -11,8 +11,14 @@ const { title, description, name } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-preview={import.meta.env.DEV ? "" : undefined}>
   <head>
+    <script is:inline>
+      // Static hosting resolves the query flag in the browser, before first paint.
+      if (new URLSearchParams(window.location.search).get("nav") === "true") {
+        document.documentElement.dataset.preview = "";
+      }
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -43,6 +49,25 @@ const { title, description, name } = Astro.props;
       }
       * {
         box-sizing: border-box;
+      }
+      :root:not([data-preview]) [data-preview-only] {
+        display: none;
+      }
+      :root:not([data-preview]) .site-header {
+        position: static;
+      }
+      :root:not([data-preview]) .hero {
+        flex: 1;
+        min-height: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 110px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
       }
       body {
         display: flex;
@@ -96,11 +121,27 @@ const { title, description, name } = Astro.props;
         top: 24px;
       }
       .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
         display: flex;
         align-items: center;
         justify-content: flex-end;
         gap: 16px;
         padding-block: 24px;
+        background: var(--background);
+      }
+      .site-brand {
+        margin-right: auto;
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.065em;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+      .site-brand:focus-visible {
+        opacity: 1 !important;
       }
       #theme-toggle {
         flex-shrink: 0;
@@ -137,11 +178,30 @@ const { title, description, name } = Astro.props;
         font-size: 11px;
       }
       @media (max-width: 600px) {
+        html {
+          scroll-padding-top: 140px;
+        }
         .shell {
           width: calc(100% - 40px);
         }
         .site-header {
-          padding-block: 22px;
+          display: grid;
+          grid-template-columns: 1fr 44px;
+          gap: 4px 12px;
+          padding-block: 12px;
+        }
+        .site-brand {
+          grid-column: 1;
+          grid-row: 1;
+          padding-block: 10px;
+        }
+        .site-header nav {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+        #theme-toggle {
+          grid-column: 2;
+          grid-row: 1;
         }
         .site-footer {
           line-height: 1.6;
@@ -266,6 +326,7 @@ const { title, description, name } = Astro.props;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header shell">
+      <a class="site-brand" href="#home" data-preview-only>{name}.</a>
       <SiteNav />
       <button
         id="theme-toggle"

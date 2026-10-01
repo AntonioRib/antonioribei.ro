@@ -1,43 +1,34 @@
-<nav
-  class="site-nav"
-  aria-label="Navigation preview"
-  hidden={!import.meta.env.DEV}
->
-  <a href="/" aria-current="page">Home</a>
+<nav class="site-nav" aria-label="Main navigation" data-preview-only>
+  <a href="#home" aria-current="location">Home</a>
   <a href="#projects">Projects</a>
   <a href="#blog">Blog</a>
   <a href="#contact">Contact</a>
 </nav>
 
 <style>
-  .site-nav[hidden] {
-    display: none;
-  }
   .site-nav {
     position: relative;
     display: flex;
     gap: clamp(16px, 3vw, 28px);
-    margin-right: auto;
     font-size: 13px;
   }
-  .site-nav a {
+  a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     color: var(--muted);
     text-decoration: none;
   }
-  .site-nav a:hover,
-  .site-nav a[aria-current] {
+  a:hover,
+  a[aria-current] {
     color: var(--text);
   }
-  .site-nav a[aria-current] {
+  a[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 7px;
   }
   .site-nav[data-indicator] a[aria-current] {
-    /* Replace the static underline only after the moving indicator is positioned. */
     text-decoration: none;
   }
   .site-nav[data-indicator]::after {
@@ -49,7 +40,7 @@
     height: 1px;
     background: var(--text);
     transform: translateX(var(--indicator-left));
-    /* Overshooting curves and a delayed width change give the line its elastic feel. */
+    /* Overshoot the destination, with the width following slightly behind. */
     transition:
       transform 420ms cubic-bezier(0.34, 1.85, 0.5, 1),
       width 350ms cubic-bezier(0.34, 2.3, 0.5, 1) 60ms;
@@ -63,51 +54,147 @@
 </style>
 
 <script>
-  // Static hosting cannot read request queries at build time; reveal the preview in the browser.
-  if (
-    import.meta.env.DEV ||
-    new URLSearchParams(window.location.search).get("nav") === "true"
-  ) {
-    const nav = document.querySelector<HTMLElement>(".site-nav");
-    const links = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(".site-nav a"),
-    );
-    if (nav && links.length) {
-      // Keep the runtime preview flag when returning Home, including in a new tab.
-      const homeUrl = window.location.pathname + window.location.search;
-      links[0].href = homeUrl;
-      nav.hidden = false;
-      const updatePreview = () => {
-        const selected =
-          links.find((link) => link.hash === window.location.hash) ?? links[0];
-        links.forEach((link) => {
-          if (link === selected)
-            link.setAttribute("aria-current", link.hash ? "true" : "page");
-          else link.removeAttribute("aria-current");
-        });
-        nav.style.setProperty("--indicator-left", `${selected.offsetLeft}px`);
-        nav.style.setProperty("--indicator-width", `${selected.offsetWidth}px`);
-        nav.dataset.indicator = "";
-      };
-      // Return to the homepage URL without restarting the preview or animation.
-      links[0].addEventListener("click", (event) => {
-        // Preserve native modified-click behavior, such as opening Home in a new tab.
-        if (
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        )
-          return;
-        event.preventDefault();
-        if (window.location.hash) window.history.pushState(null, "", homeUrl);
-        updatePreview();
-      });
-      updatePreview();
-      window.addEventListener("hashchange", updatePreview);
-      window.addEventListener("popstate", updatePreview);
-      new ResizeObserver(updatePreview).observe(nav);
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(".site-nav a"),
+  );
+  const sections = links.map((link) =>
+    document.querySelector<HTMLElement>(link.hash),
+  );
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const nav = document.querySelector<HTMLElement>(".site-nav");
+  let pending = false;
+  let frame = 0;
+  let destination: number | undefined;
+  let settleTimer: number | undefined;
+
+  function selectLink(active: number) {
+    links.forEach((link, index) => {
+      if (index === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+    const selected = links[active];
+    if (nav && selected) {
+      nav.style.setProperty("--indicator-left", `${selected.offsetLeft}px`);
+      nav.style.setProperty("--indicator-width", `${selected.offsetWidth}px`);
+      nav.dataset.indicator = "";
     }
   }
+
+  function finishScroll() {
+    window.clearTimeout(settleTimer);
+    if (destination !== undefined) {
+      cancelAnimationFrame(frame);
+      pending = false;
+    }
+    destination = undefined;
+  }
+
+  function waitForScrollEnd() {
+    window.clearTimeout(settleTimer);
+    // Fallback for browsers without scrollend, including clicks that do not move the page.
+    settleTimer = window.setTimeout(finishScroll, 200);
+  }
+
+  function followDestination(hash: string) {
+    const index = links.findIndex((link) => link.hash === hash);
+    if (index < 0) return;
+    destination = index;
+    selectLink(index);
+    waitForScrollEnd();
+  }
+
+  function updateNavigation() {
+    pending = false;
+    if (destination !== undefined) {
+      selectLink(destination);
+      return;
+    }
+    const offset = (header?.offsetHeight ?? 0) + 40;
+    let active = 0;
+    sections.forEach((section, index) => {
+      if (section && section.getBoundingClientRect().top <= offset)
+        active = index;
+    });
+    if (
+      window.scrollY > 0 &&
+      window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2
+    ) {
+      active = links.length - 1;
+    }
+    selectLink(active);
+  }
+  function scheduleNavigation() {
+    if (!pending) {
+      pending = true;
+      frame = requestAnimationFrame(updateNavigation);
+    }
+  }
+  document.addEventListener("click", (event) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !(event.target instanceof Element)
+    )
+      return;
+    const link = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (
+      link &&
+      !link.hasAttribute("download") &&
+      (!link.target || link.target === "_self") &&
+      link.origin === window.location.origin &&
+      link.pathname === window.location.pathname &&
+      link.search === window.location.search
+    )
+      followDestination(link.hash);
+  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (destination !== undefined) waitForScrollEnd();
+      scheduleNavigation();
+    },
+    { passive: true },
+  );
+  window.addEventListener("scrollend", finishScroll);
+  window.addEventListener("hashchange", () =>
+    followDestination(window.location.hash),
+  );
+
+  function resumeScrollTracking() {
+    finishScroll();
+    scheduleNavigation();
+  }
+  window.addEventListener("wheel", resumeScrollTracking, { passive: true });
+  window.addEventListener("touchstart", resumeScrollTracking, {
+    passive: true,
+  });
+  window.addEventListener("keydown", (event) => {
+    if (
+      [
+        "ArrowUp",
+        "ArrowDown",
+        "PageUp",
+        "PageDown",
+        "Home",
+        "End",
+        " ",
+      ].includes(event.key)
+    ) {
+      resumeScrollTracking();
+    }
+  });
+  if (nav)
+    new ResizeObserver(() => {
+      const active = links.findIndex((link) =>
+        link.hasAttribute("aria-current"),
+      );
+      selectLink(active < 0 ? 0 : active);
+    }).observe(nav);
+  updateNavigation();
+  if (window.location.hash) followDestination(window.location.hash);
 </script>
