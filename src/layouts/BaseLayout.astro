@@ -27,7 +27,6 @@ const isHome = Astro.url.pathname === "/";
         --text: #272e29;
         --muted: #636b61;
         --green-dark: #486344;
-        --favicon-badge: #3a5037;
         --accent: var(--green-dark);
         --surface: #eeeeee;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -202,26 +201,17 @@ const isHome = Astro.url.pathname === "/";
         const favicon = document.querySelector('link[rel="icon"]');
         let faviconSvg = null;
 
-        // Let the SVG select its artwork using the page theme and shared colors.
+        // An external SVG cannot see the page theme, so give it an explicit override.
         function updateFavicon() {
           if (!faviconSvg || !favicon) return;
-          const colors = getComputedStyle(root);
           faviconSvg.setAttribute("data-theme", root.dataset.theme);
-          faviconSvg.style.setProperty(
-            "--favicon-accent",
-            colors.getPropertyValue("--accent").trim(),
-          );
-          faviconSvg.style.setProperty(
-            "--favicon-background",
-            colors.getPropertyValue("--favicon-badge").trim(),
-          );
           favicon.setAttribute(
             "href",
             `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(faviconSvg))}`,
           );
         }
 
-        // Keep the original browser-themed icon as a fallback if loading fails.
+        // Keep the browser-themed SVG as a fallback if loading fails.
         fetch("/favicon.svg")
           .then((response) => {
             if (!response.ok)
@@ -235,9 +225,10 @@ const isHome = Astro.url.pathname === "/";
             );
             if (
               svg.querySelector("parsererror") ||
-              !svg.querySelector("svg .letters")
+              !svg.querySelector("svg .letters") ||
+              !svg.querySelector("svg .badge")
             ) {
-              throw new Error("Favicon SVG is invalid or missing its letters.");
+              throw new Error("Favicon SVG is invalid or missing its artwork.");
             }
             faviconSvg = svg.documentElement;
             updateFavicon();

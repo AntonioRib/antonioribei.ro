@@ -37,7 +37,7 @@ export const projects: Project[] = [
   },
   {
     id: "trusted-cloud",
-    name: "Trusted Cloud Computing",
+    name: "Management of Trusted and Privacy Enhanced Cloud Computing Environments",
     status: "MSc thesis",
     summary:
       "My MSc thesis: exploring how cloud systems can support administration and auditing while protecting user data.",

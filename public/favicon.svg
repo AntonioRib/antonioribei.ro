@@ -1,53 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .letters {
-      fill: var(--favicon-accent, #486344);
-    }
-    .badge {
-      display: none;
-      fill: var(--favicon-background, #3a5037);
-    }
     @media (prefers-color-scheme: dark) {
-      svg:not([data-theme="light"]) .letters {
-        display: none;
-      }
       svg:not([data-theme="light"]) .badge {
-        display: inline;
+        fill: #2f432c;
       }
-    }
-    svg[data-theme="dark"] .letters {
-      display: none;
+      svg:not([data-theme="light"]) .letters {
+        fill: #ffffff;
+      }
     }
     svg[data-theme="dark"] .badge {
-      display: inline;
+      fill: #2f432c;
+    }
+    svg[data-theme="dark"] .letters {
+      fill: #ffffff;
     }
   </style>
-  <defs>
-    <text
-      id="monogram"
-      x="16"
-      y="22"
-      text-anchor="middle"
-      transform="translate(0.8 -4) scale(0.95 1.25)"
-      font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
-      font-size="18"
-      font-weight="500"
-      letter-spacing="-0.065em"
-    >
-      AR.
-    </text>
-    <mask
-      id="cutout"
-      x="0"
-      y="0"
-      width="32"
-      height="32"
-      maskUnits="userSpaceOnUse"
-    >
-      <rect width="32" height="32" fill="white" />
-      <use href="#monogram" fill="black" />
-    </mask>
-  </defs>
-  <use class="letters" href="#monogram" />
-  <rect class="badge" width="32" height="32" rx="6" mask="url(#cutout)" />
+  <rect class="badge" width="32" height="32" rx="6" fill="#ffffff" />
+  <text
+    class="letters"
+    x="16"
+    y="22"
+    text-anchor="middle"
+    transform="translate(0.8 -4) scale(0.95 1.25)"
+    font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"
+    font-size="18"
+    font-weight="500"
+    letter-spacing="-0.065em"
+    fill="#2f432c"
+  >
+    AR.
+  </text>
 </svg>
