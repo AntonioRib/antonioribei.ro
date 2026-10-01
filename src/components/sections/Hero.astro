@@ -7,6 +7,7 @@ const { name } = Astro.props;
 
 <section id="home" class="hero" aria-labelledby="page-title">
   <h1 id="page-title">
+    <!-- Keep one stable heading for assistive technology while the visual text changes. -->
     <span class="sr-only">{name}.</span>
     <span class="hero-name" aria-hidden="true"
       ><span class="typed-name">{name}.</span><span class="cursor"></span></span
@@ -36,6 +37,7 @@ const { name } = Astro.props;
   }
   .hero-name {
     display: inline-block;
+    /* Reserve the line height even when typing starts with an empty span. */
     min-height: 1.2em;
   }
   .sr-only {
@@ -118,6 +120,7 @@ const { name } = Astro.props;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const typedName = document.querySelector<HTMLElement>(".typed-name");
 
+  // Keep the server-rendered name intact for reduced motion and restored scroll positions.
   if (typedName && !motion.matches && window.scrollY === 0) {
     const text = typedName;
     const fullName = text.textContent ?? "";
@@ -173,6 +176,7 @@ const { name } = Astro.props;
       const origin = source.getBoundingClientRect();
       const destination = target.getBoundingClientRect();
       originX = origin.left;
+      // The hero needs document coordinates; the sticky destination uses viewport coordinates.
       originY = origin.top + window.scrollY;
       targetX = destination.left;
       // The mobile link includes padding to preserve its touch target.
@@ -192,10 +196,12 @@ const { name } = Astro.props;
         floating.style.display = "none";
         return;
       }
+      // Scroll distance drives a reversible transition, clamped at the header destination.
       const progress = Math.min(
         1,
         Math.max(0, window.scrollY / Math.max(1, originY - targetY)),
       );
+      // Hand off hero -> fixed copy -> header without removing either endpoint from layout.
       source.style.opacity = progress === 0 ? "" : "0";
       target.style.opacity = progress === 1 ? "1" : "0";
       floating.style.display = progress > 0 && progress < 1 ? "block" : "none";
@@ -205,6 +211,7 @@ const { name } = Astro.props;
     window.addEventListener(
       "scroll",
       () => {
+        // Coalesce scroll events into at most one visual update per animation frame.
         if (!pending) {
           pending = true;
           requestAnimationFrame(update);
@@ -215,6 +222,7 @@ const { name } = Astro.props;
     window.addEventListener("resize", measure);
     window.addEventListener("pageshow", measure);
     motion.addEventListener("change", measure);
+    // Font loading and viewport changes can move the endpoints or change their size ratio.
     document.fonts.ready.then(measure);
     measure();
   }
