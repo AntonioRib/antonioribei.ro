@@ -2,6 +2,88 @@
 import Section from "./Section.astro";
 ---
 
-<Section id="contact" title="Contact" placeholder>
-  <p>Ways to get in touch will be added here.</p>
+<Section id="contact" title="Contact">
+  <div class="contact-layout">
+    <div class="contact-bio">
+      <p class="contact-copy">
+        I'm a software engineer working on security and identity. I enjoy
+        solving complex problems and bringing people together to build useful
+        software.
+      </p>
+      <p class="contact-copy">
+        Beyond engineering, I spent three years with BEST, a European student
+        nonprofit, including serving as Vice-President for Services. My academic
+        work also explored trust and privacy in cloud computing.
+      </p>
+    </div>
+    <div class="contact-action">
+      <p class="contact-copy">
+        Have a question about something I've built, or just want to say hello?
+      </p>
+      <a href="https://www.linkedin.com/in/antonioribeiro94/">
+        <span class="link-label"
+          >Message me on LinkedIn <span aria-hidden="true">↗</span></span
+        >
+      </a>
+    </div>
+  </div>
 </Section>
+
+<style>
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(32px, 5vw, 64px);
+    padding-block: 8px 20px;
+  }
+  .contact-bio {
+    display: grid;
+    gap: 24px;
+  }
+  .contact-copy {
+    max-width: 60ch;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0;
+  }
+  .contact-action {
+    border-left: 1px solid var(--surface);
+    padding-left: clamp(24px, 3vw, 40px);
+  }
+  .contact-action .contact-copy {
+    margin-bottom: 20px;
+  }
+  .contact-action a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent);
+    font-size: 16px;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  .link-label {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 3px;
+  }
+  .link-label span {
+    margin-left: 4px;
+  }
+  .contact-action a:hover {
+    color: var(--text);
+  }
+  @media (max-width: 760px) {
+    .contact-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding-block: 0 12px;
+    }
+    .contact-action {
+      border-left: 0;
+      border-top: 1px solid var(--surface);
+      padding: 24px 0 0;
+    }
+  }
+</style>
