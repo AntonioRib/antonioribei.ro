@@ -186,25 +186,23 @@ const { title, description, name } = Astro.props;
         }
         .site-header {
           display: grid;
-          grid-template-columns: 1fr 44px;
+          grid-template-columns: minmax(0, 1fr) 44px;
           gap: 4px 12px;
           padding-block: 12px;
         }
         .site-brand {
-          grid-column: 1;
+          grid-column: 1 / -1;
           grid-row: 2;
           padding-block: 10px;
         }
         .site-header nav {
           /* Keep links above the name's scroll path into the second row. */
-          grid-column: 1 / -1;
+          grid-column: 1;
           grid-row: 1;
+          gap: clamp(8px, 3vw, 16px);
         }
         #theme-toggle {
           grid-column: 2;
-          grid-row: 2;
-        }
-        :root:not([data-preview]) #theme-toggle {
           grid-row: 1;
         }
         .site-footer {
