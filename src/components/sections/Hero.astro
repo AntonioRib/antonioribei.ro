@@ -6,7 +6,12 @@ const { name } = Astro.props;
 ---
 
 <section id="home" class="hero" aria-labelledby="page-title">
-  <h1 id="page-title"><span class="hero-name">{name}.</span></h1>
+  <h1 id="page-title">
+    <span class="sr-only">{name}.</span>
+    <span class="hero-name" aria-hidden="true"
+      ><span class="typed-name">{name}.</span><span class="cursor"></span></span
+    >
+  </h1>
   <p class="intro">Website coming soon.</p>
 </section>
 
@@ -31,6 +36,53 @@ const { name } = Astro.props;
   }
   .hero-name {
     display: inline-block;
+    min-height: 1.2em;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 0.85em;
+    margin-left: 0.12em;
+    vertical-align: -0.04em;
+    background: var(--accent);
+    opacity: 0;
+  }
+  .typed-name[data-typing] + .cursor {
+    opacity: 1;
+    animation: blink 1.1s step-end infinite;
+  }
+  .typed-name[data-complete] + .cursor {
+    opacity: 1;
+    animation:
+      blink 1.1s step-end 3,
+      hide-cursor 0s 3.3s forwards;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes hide-cursor {
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .typed-name[data-typing] + .cursor,
+    .typed-name[data-complete] + .cursor {
+      animation: none;
+      opacity: 0;
+    }
   }
   .floating-name {
     display: none;
@@ -64,6 +116,42 @@ const { name } = Astro.props;
   const floatingName = document.querySelector<HTMLElement>(".floating-name");
   const brand = document.querySelector<HTMLAnchorElement>(".site-brand");
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const typedName = document.querySelector<HTMLElement>(".typed-name");
+
+  if (typedName && !motion.matches && window.scrollY === 0) {
+    const text = typedName;
+    const fullName = text.textContent ?? "";
+    let position = 0;
+    text.dataset.typing = "";
+    text.textContent = "";
+    const timer = window.setInterval(() => {
+      position += 1;
+      text.textContent = fullName.slice(0, position);
+      if (position >= fullName.length) {
+        window.clearInterval(timer);
+        delete text.dataset.typing;
+        text.dataset.complete = "";
+      }
+    }, 95);
+
+    function finishTyping() {
+      window.clearInterval(timer);
+      text.textContent = fullName;
+      delete text.dataset.typing;
+      delete text.dataset.complete;
+    }
+    // Finish the text before handing it over to the full-name scroll animation.
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (window.scrollY > 0) finishTyping();
+      },
+      { passive: true },
+    );
+    motion.addEventListener("change", () => {
+      if (motion.matches) finishTyping();
+    });
+  }
 
   if (
     heroName &&
