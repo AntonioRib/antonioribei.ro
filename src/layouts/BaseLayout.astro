@@ -20,6 +20,11 @@ const isHome = Astro.url.pathname === "/";
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fafafa" />
     <title>{title}</title>
+    <script is:inline>
+      (() => {
+        history.scrollRestoration = "manual";
+      })();
+    </script>
     <style is:global>
       :root {
         color-scheme: light;
@@ -123,6 +128,11 @@ const isHome = Astro.url.pathname === "/";
         line-height: 1.2;
         white-space: nowrap;
         text-decoration: none;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
       }
       .site-brand:focus-visible {
         opacity: 1 !important;
@@ -304,8 +314,18 @@ const isHome = Astro.url.pathname === "/";
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header shell">
-      <a class="site-brand" href={isHome ? "#home" : "/#home"}>{name}.</a>
-      <SiteNav />
+      {
+        isHome ? (
+          <button class="site-brand" type="button" data-scroll-to="home">
+            {name}.
+          </button>
+        ) : (
+          <a class="site-brand" href="/">
+            {name}.
+          </a>
+        )
+      }
+      {isHome && <SiteNav />}
       <button
         id="theme-toggle"
         type="button"

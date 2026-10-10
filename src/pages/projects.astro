@@ -13,28 +13,23 @@ const projects = getVisibleProjects(import.meta.env.DEV);
   name="António Ribeiro"
 >
   <div class="archive">
-    <a class="back-link" href="/#projects">← Back to home</a>
+    <a class="back-link" href="/">← Back to home</a>
     <h1>Projects.</h1>
-    <p class="intro">
-      Personal tools and research, built around problems that interest me.
-    </p>
-    <section aria-labelledby="project-list-title">
-      <h2 id="project-list-title" class="mono">Selected work</h2>
-      {
-        projects.length > 0 ? (
-          <ProjectList projects={projects} />
-        ) : (
-          <p>Projects coming soon.</p>
-        )
-      }
-    </section>
+    <p class="intro">What I've been building and exploring.</p>
+    {
+      projects.length > 0 ? (
+        <ProjectList projects={projects} headingLevel={2} />
+      ) : (
+        <p>Projects coming soon.</p>
+      )
+    }
     <ProjectLinks />
   </div>
 </BaseLayout>
 
 <style>
   .archive {
-    padding-block: 48px 80px;
+    padding-block: 24px 80px;
   }
   .back-link {
     display: inline-block;
@@ -47,20 +42,13 @@ const projects = getVisibleProjects(import.meta.env.DEV);
     font-size: clamp(36px, 6vw, 64px);
     font-weight: 500;
     letter-spacing: -0.055em;
-    margin: 24px 0 20px;
+    margin: 8px 0 20px;
   }
   .intro {
     color: var(--muted);
     font-size: 18px;
     line-height: 1.8;
     max-width: 55ch;
-    margin: 0 0 48px;
-  }
-  h2 {
-    font-size: 11px;
-    font-weight: 400;
-    color: var(--muted);
-    margin: 0;
-    padding-bottom: 16px;
+    margin: 0 0 24px;
   }
 </style>

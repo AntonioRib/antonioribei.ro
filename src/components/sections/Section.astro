@@ -8,7 +8,7 @@ const { id, title, placeholder = false } = Astro.props;
 ---
 
 <section
-  id={id}
+  data-section={id}
   class:list={["content-section", { placeholder }]}
   aria-labelledby={`${id}-title`}
 >

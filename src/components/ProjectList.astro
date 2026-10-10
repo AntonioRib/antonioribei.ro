@@ -3,8 +3,10 @@ import type { Project } from "../data/projects";
 
 interface Props {
   projects: Project[];
+  headingLevel?: 2 | 3;
 }
-const { projects } = Astro.props;
+const { projects, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? "h2" : "h3";
 ---
 
 <div class="project-list">
@@ -12,7 +14,7 @@ const { projects } = Astro.props;
     projects.map((project) => (
       <article aria-labelledby={`project-${project.id}`}>
         <header>
-          <h3 id={`project-${project.id}`}>{project.name}</h3>
+          <Heading id={`project-${project.id}`}>{project.name}</Heading>
           {project.draft && <span class="status mono">Draft</span>}
           {project.links && project.links.length > 0 && (
             <ul aria-label={`${project.name} links`}>
@@ -54,6 +56,7 @@ const { projects } = Astro.props;
     align-items: center;
     gap: 0 24px;
   }
+  h2,
   h3 {
     font-size: 20px;
     font-weight: 500;
