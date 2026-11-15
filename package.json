@@ -9,8 +9,9 @@
   },
   "scripts": {
     "check": "astro check",
-    "format": "prettier --write src public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
-    "format:check": "prettier --check src public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
+    "test": "node --test tests/site.test.mjs",
+    "format": "prettier --write src tests public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
+    "format:check": "prettier --check src tests public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"

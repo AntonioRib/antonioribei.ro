@@ -1,10 +1,48 @@
-<nav class="site-nav" aria-label="Main navigation">
-  <button type="button" data-scroll-to="home" aria-current="location"
-    >Home</button
-  >
-  <button type="button" data-scroll-to="projects">Projects</button>
-  <button type="button" data-scroll-to="blog">Blog</button>
-  <button type="button" data-scroll-to="contact">Contact</button>
+---
+import { uiCopy } from "../data/ui-copy";
+
+const items = [
+  { id: "home", label: uiCopy.navigation.home, href: "/" },
+  { id: "projects", label: uiCopy.navigation.projects, href: "/#projects" },
+  { id: "blog", label: uiCopy.navigation.blog, href: "/#blog" },
+  { id: "contact", label: uiCopy.navigation.contact, href: "/#contact" },
+] as const;
+
+interface Props {
+  mode?: "sections" | "pages";
+  current?: (typeof items)[number]["id"];
+}
+
+const { mode = "pages", current } = Astro.props;
+const isSectionNavigation = mode === "sections";
+const active = current ?? (isSectionNavigation ? "home" : undefined);
+---
+
+<nav
+  class="site-nav"
+  aria-label={uiCopy.navigation.label}
+  data-section-nav={isSectionNavigation ? "" : undefined}
+>
+  {
+    items.map((item) =>
+      isSectionNavigation ? (
+        <button
+          type="button"
+          data-scroll-to={item.id}
+          aria-current={active === item.id ? "location" : undefined}
+        >
+          {item.label}
+        </button>
+      ) : (
+        <a
+          href={item.href}
+          aria-current={active === item.id ? "location" : undefined}
+        >
+          {item.label}
+        </a>
+      ),
+    )
+  }
 </nav>
 
 <style>
@@ -14,7 +52,8 @@
     gap: clamp(16px, 3vw, 28px);
     font-size: 13px;
   }
-  button {
+  button,
+  a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -27,10 +66,13 @@
     cursor: pointer;
   }
   button:hover,
-  button[aria-current] {
+  button[aria-current],
+  a:hover,
+  a[aria-current] {
     color: var(--text);
   }
-  button[aria-current] {
+  button[aria-current],
+  a[aria-current] {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 7px;
@@ -61,143 +103,148 @@
 </style>
 
 <script>
-  const links = Array.from(
-    document.querySelectorAll<HTMLButtonElement>(".site-nav button"),
-  );
-  const sections = links.map((link) =>
-    document.querySelector<HTMLElement>(
-      `[data-section="${link.dataset.scrollTo}"]`,
-    ),
-  );
-  const header = document.querySelector<HTMLElement>(".site-header");
-  const nav = document.querySelector<HTMLElement>(".site-nav");
-  let pending = false;
-  let frame = 0;
-  let destination: number | undefined;
-  let settleTimer: number | undefined;
-
-  function selectLink(active: number) {
-    links.forEach((link, index) => {
-      if (index === active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-    const selected = links[active];
-    if (nav && selected) {
-      nav.style.setProperty("--indicator-left", `${selected.offsetLeft}px`);
-      nav.style.setProperty("--indicator-width", `${selected.offsetWidth}px`);
-      nav.dataset.indicator = "";
-    }
-  }
-
-  function finishScroll() {
-    window.clearTimeout(settleTimer);
-    if (destination !== undefined) {
-      cancelAnimationFrame(frame);
-      pending = false;
-    }
-    destination = undefined;
-  }
-
-  function waitForScrollEnd() {
-    window.clearTimeout(settleTimer);
-    // Fallback for browsers without scrollend, including clicks that do not move the page.
-    settleTimer = window.setTimeout(finishScroll, 200);
-  }
-
-  function followDestination(section: string) {
-    const index = links.findIndex((link) => link.dataset.scrollTo === section);
-    if (index < 0) return;
-    destination = index;
-    selectLink(index);
-    waitForScrollEnd();
-  }
-
-  function updateNavigation() {
-    pending = false;
-    if (destination !== undefined) {
-      selectLink(destination);
-      return;
-    }
-    const offset = (header?.offsetHeight ?? 0) + 40;
-    let active = 0;
-    sections.forEach((section, index) => {
-      if (section && section.getBoundingClientRect().top <= offset)
-        active = index;
-    });
-    if (
-      window.scrollY > 0 &&
-      window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 2
-    ) {
-      active = links.length - 1;
-    }
-    selectLink(active);
-  }
-  function scheduleNavigation() {
-    if (!pending) {
-      pending = true;
-      frame = requestAnimationFrame(updateNavigation);
-    }
-  }
-  document.addEventListener("click", (event) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      !(event.target instanceof Element)
-    )
-      return;
-    const button = event.target.closest<HTMLButtonElement>(
-      "button[data-scroll-to]",
+  function setupSectionNavigation(nav: HTMLElement) {
+    const links = Array.from(nav.querySelectorAll<HTMLButtonElement>("button"));
+    const sections = links.map((link) =>
+      document.querySelector<HTMLElement>(
+        `[data-section="${link.dataset.scrollTo}"]`,
+      ),
     );
-    const section = button?.dataset.scrollTo;
-    if (!section) return;
-    followDestination(section);
-    const index = links.findIndex((link) => link.dataset.scrollTo === section);
-    sections[index]?.scrollIntoView({ block: "start" });
-  });
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (destination !== undefined) waitForScrollEnd();
-      scheduleNavigation();
-    },
-    { passive: true },
-  );
-  window.addEventListener("scrollend", finishScroll);
+    const header = document.querySelector<HTMLElement>(".site-header");
+    let pending = false;
+    let frame = 0;
+    let destination: number | undefined;
+    let settleTimer: number | undefined;
 
-  function resumeScrollTracking() {
-    finishScroll();
-    scheduleNavigation();
-  }
-  window.addEventListener("wheel", resumeScrollTracking, { passive: true });
-  window.addEventListener("touchstart", resumeScrollTracking, {
-    passive: true,
-  });
-  window.addEventListener("keydown", (event) => {
-    if (
-      [
-        "ArrowUp",
-        "ArrowDown",
-        "PageUp",
-        "PageDown",
-        "Home",
-        "End",
-        " ",
-      ].includes(event.key)
-    ) {
-      resumeScrollTracking();
+    function selectLink(active: number) {
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+      const selected = links[active];
+      if (selected) {
+        nav.style.setProperty("--indicator-left", `${selected.offsetLeft}px`);
+        nav.style.setProperty("--indicator-width", `${selected.offsetWidth}px`);
+        nav.dataset.indicator = "";
+      }
     }
-  });
-  if (nav)
+
+    function finishScroll() {
+      window.clearTimeout(settleTimer);
+      if (destination !== undefined) {
+        cancelAnimationFrame(frame);
+        pending = false;
+      }
+      destination = undefined;
+    }
+
+    function waitForScrollEnd() {
+      window.clearTimeout(settleTimer);
+      // Fallback for browsers without scrollend, including clicks that do not move the page.
+      settleTimer = window.setTimeout(finishScroll, 200);
+    }
+
+    function followDestination(section: string) {
+      const index = links.findIndex(
+        (link) => link.dataset.scrollTo === section,
+      );
+      if (index < 0) return;
+      destination = index;
+      selectLink(index);
+      waitForScrollEnd();
+    }
+
+    function updateNavigation() {
+      pending = false;
+      if (destination !== undefined) {
+        selectLink(destination);
+        return;
+      }
+      const offset = (header?.offsetHeight ?? 0) + 40;
+      let active = 0;
+      sections.forEach((section, index) => {
+        if (section && section.getBoundingClientRect().top <= offset)
+          active = index;
+      });
+      if (
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 2
+      ) {
+        active = links.length - 1;
+      }
+      selectLink(active);
+    }
+    function scheduleNavigation() {
+      if (!pending) {
+        pending = true;
+        frame = requestAnimationFrame(updateNavigation);
+      }
+    }
+    document.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.target instanceof Element)
+      )
+        return;
+      const button = event.target.closest<HTMLButtonElement>(
+        "button[data-scroll-to]",
+      );
+      const section = button?.dataset.scrollTo;
+      if (!section) return;
+      followDestination(section);
+      const index = links.findIndex(
+        (link) => link.dataset.scrollTo === section,
+      );
+      sections[index]?.scrollIntoView({ block: "start" });
+    });
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (destination !== undefined) waitForScrollEnd();
+        scheduleNavigation();
+      },
+      { passive: true },
+    );
+    window.addEventListener("scrollend", finishScroll);
+
+    function resumeScrollTracking() {
+      finishScroll();
+      scheduleNavigation();
+    }
+    window.addEventListener("wheel", resumeScrollTracking, { passive: true });
+    window.addEventListener("touchstart", resumeScrollTracking, {
+      passive: true,
+    });
+    window.addEventListener("keydown", (event) => {
+      if (
+        [
+          "ArrowUp",
+          "ArrowDown",
+          "PageUp",
+          "PageDown",
+          "Home",
+          "End",
+          " ",
+        ].includes(event.key)
+      ) {
+        resumeScrollTracking();
+      }
+    });
     new ResizeObserver(() => {
       const active = links.findIndex((link) =>
         link.hasAttribute("aria-current"),
       );
       selectLink(active < 0 ? 0 : active);
     }).observe(nav);
-  updateNavigation();
+    updateNavigation();
+  }
+
+  const nav = document.querySelector<HTMLElement>("[data-section-nav]");
+  if (nav) setupSectionNavigation(nav);
 </script>

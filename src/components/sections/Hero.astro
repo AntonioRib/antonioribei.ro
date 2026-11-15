@@ -1,11 +1,18 @@
 ---
+import { uiCopy } from "../../data/ui-copy";
+
 interface Props {
   name: string;
 }
 const { name } = Astro.props;
 ---
 
-<section data-section="home" class="hero" aria-labelledby="page-title">
+<section
+  id="home"
+  data-section="home"
+  class="hero"
+  aria-labelledby="page-title"
+>
   <h1 id="page-title">
     <!-- Keep one stable heading for assistive technology while the visual text changes. -->
     <span class="sr-only">{name}.</span>
@@ -13,7 +20,7 @@ const { name } = Astro.props;
       ><span class="typed-name">{name}.</span><span class="cursor"></span></span
     >
   </h1>
-  <p class="intro">Software engineer with a passion for solving problems.</p>
+  <p class="intro">{uiCopy.home.intro}</p>
 </section>
 
 <span class="floating-name" aria-hidden="true">{name}.</span>

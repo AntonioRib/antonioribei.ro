@@ -1,16 +1,17 @@
 ---
 import Section from "./Section.astro";
+import { uiCopy } from "../../data/ui-copy";
 ---
 
-<Section id="contact" title="Contact">
+<Section id="contact" title={uiCopy.navigation.contact}>
   <div class="contact-layout">
     <p class="contact-copy">
-      I work on security and identity, and enjoy building useful software with
-      others. Have a question about my work, or just want to say hello?
+      {uiCopy.contact.intro}
     </p>
     <a href="https://www.linkedin.com/in/antonioribeiro94/">
       <span class="link-label"
-        >Message me on LinkedIn <span aria-hidden="true">↗</span></span
+        >{uiCopy.contact.messageOnLinkedIn}
+        <span aria-hidden="true">↗</span></span
       >
     </a>
   </div>

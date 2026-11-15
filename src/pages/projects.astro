@@ -1,54 +1,26 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import ArchiveLayout from "../layouts/ArchiveLayout.astro";
 import ProjectList from "../components/ProjectList.astro";
 import ProjectLinks from "../components/ProjectLinks.astro";
 import { getVisibleProjects } from "../data/projects";
+import { uiCopy } from "../data/ui-copy";
 
 const projects = getVisibleProjects(import.meta.env.DEV);
 ---
 
-<BaseLayout
-  title="Projects — António Ribeiro"
-  description="Personal tools and cloud computing research by António Ribeiro."
-  name="António Ribeiro"
+<ArchiveLayout
+  title={uiCopy.pageTitle(uiCopy.navigation.projects)}
+  description={uiCopy.projects.description}
+  name={uiCopy.siteName}
+  heading={uiCopy.navigation.projects}
+  intro={uiCopy.projects.intro}
 >
-  <div class="archive">
-    <a class="back-link" href="/">← Back to home</a>
-    <h1>Projects.</h1>
-    <p class="intro">What I've been building and exploring.</p>
-    {
-      projects.length > 0 ? (
-        <ProjectList projects={projects} headingLevel={2} />
-      ) : (
-        <p>Projects coming soon.</p>
-      )
-    }
-    <ProjectLinks />
-  </div>
-</BaseLayout>
-
-<style>
-  .archive {
-    padding-block: 24px 80px;
+  {
+    projects.length > 0 ? (
+      <ProjectList projects={projects} headingLevel={2} />
+    ) : (
+      <p>{uiCopy.projects.empty}</p>
+    )
   }
-  .back-link {
-    display: inline-block;
-    min-height: 44px;
-    padding-block: 12px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-  h1 {
-    font-size: clamp(36px, 6vw, 64px);
-    font-weight: 500;
-    letter-spacing: -0.055em;
-    margin: 8px 0 20px;
-  }
-  .intro {
-    color: var(--muted);
-    font-size: 18px;
-    line-height: 1.8;
-    max-width: 55ch;
-    margin: 0 0 24px;
-  }
-</style>
+  <ProjectLinks />
+</ArchiveLayout>

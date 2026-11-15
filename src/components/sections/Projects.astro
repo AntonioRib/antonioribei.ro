@@ -3,16 +3,17 @@ import Section from "./Section.astro";
 import ProjectList from "../ProjectList.astro";
 import ProjectLinks from "../ProjectLinks.astro";
 import { getVisibleProjects } from "../../data/projects";
+import { uiCopy } from "../../data/ui-copy";
 
 const projects = getVisibleProjects(import.meta.env.DEV);
 ---
 
-<Section id="projects" title="Projects">
+<Section id="projects" title={uiCopy.navigation.projects}>
   {
     projects.length > 0 ? (
       <ProjectList projects={projects.slice(0, 3)} />
     ) : (
-      <p>Projects coming soon.</p>
+      <p>{uiCopy.projects.empty}</p>
     )
   }
   <ProjectLinks showArchive={projects.length > 3} />

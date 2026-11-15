@@ -1,4 +1,6 @@
 ---
+import { uiCopy } from "../data/ui-copy";
+
 interface Props {
   showArchive?: boolean;
 }
@@ -9,12 +11,12 @@ const { showArchive = false } = Astro.props;
   {
     showArchive && (
       <a class="archive-link" href="/projects">
-        All projects <span aria-hidden="true">→</span>
+        {uiCopy.projects.allProjects} <span aria-hidden="true">→</span>
       </a>
     )
   }
   <a href="https://github.com/AntonioRib"
-    >More on GitHub <span aria-hidden="true">↗</span></a
+    >{uiCopy.projects.moreOnGitHub} <span aria-hidden="true">↗</span></a
   >
 </div>
 

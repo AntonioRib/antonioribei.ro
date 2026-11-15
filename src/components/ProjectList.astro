@@ -1,5 +1,6 @@
 ---
 import type { Project } from "../data/projects";
+import { uiCopy } from "../data/ui-copy";
 
 interface Props {
   projects: Project[];
@@ -15,9 +16,11 @@ const Heading = headingLevel === 2 ? "h2" : "h3";
       <article aria-labelledby={`project-${project.id}`}>
         <header>
           <Heading id={`project-${project.id}`}>{project.name}</Heading>
-          {project.draft && <span class="status mono">Draft</span>}
+          {project.draft && (
+            <span class="status mono">{uiCopy.common.draft}</span>
+          )}
           {project.links && project.links.length > 0 && (
-            <ul aria-label={`${project.name} links`}>
+            <ul aria-label={uiCopy.projects.linksLabel(project.name)}>
               {project.links.map((link) => (
                 <li>
                   <a href={link.href}>

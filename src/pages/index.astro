@@ -1,18 +1,22 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteNav from "../components/SiteNav.astro";
 import Hero from "../components/sections/Hero.astro";
 import Projects from "../components/sections/Projects.astro";
 import Blog from "../components/sections/Blog.astro";
 import Contact from "../components/sections/Contact.astro";
+import { uiCopy } from "../data/ui-copy";
 
-const name = "António Ribeiro";
+const name = uiCopy.siteName;
 ---
 
 <BaseLayout
   title={name}
-  description={`${name} — software engineer with a passion for solving problems.`}
+  description={uiCopy.home.description}
   name={name}
+  brandScrollTarget="home"
 >
+  <SiteNav slot="navigation" mode="sections" />
   <Hero name={name} />
   <Projects />
   <Blog />
