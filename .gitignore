@@ -4,3 +4,6 @@ dist/
 .env
 .env.*
 !.env.example
+infra/*.local.json
+infra/*.local.bicepparam
+infra/.build/

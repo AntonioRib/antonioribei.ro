@@ -10,6 +10,7 @@
   "scripts": {
     "check": "astro check",
     "test": "node --test tests/site.test.mjs",
+    "test:infra": "node --test tests/infra.test.mjs",
     "format": "prettier --write src tests public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
     "format:check": "prettier --check src tests public/favicon.svg astro.config.mjs package.json tsconfig.json .prettierrc.json",
     "dev": "astro dev",
