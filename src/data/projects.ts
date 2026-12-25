@@ -8,7 +8,7 @@ export interface Project {
 }
 
 // Copy an entry to add a project. Array order is display order; Home shows the first three.
-// Set draft: true for local-only entries, excluded from production builds.
+// Drafts are excluded from production builds, but committed entries are public.
 // Links are optional: do not add private repository URLs or unverified demos.
 export const projects: Project[] = [
   {

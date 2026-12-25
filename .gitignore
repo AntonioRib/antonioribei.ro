@@ -7,3 +7,4 @@ dist/
 infra/*.local.json
 infra/*.local.bicepparam
 infra/.build/
+/.private/

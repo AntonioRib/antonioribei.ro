@@ -10,6 +10,7 @@ param applicationInsightsName string = 'antonioribeiro-insights'
 param budgetAlertEmail string
 
 @minValue(1)
+@description('Monthly alert threshold in the subscription billing currency, not a spending cap.')
 param monthlyBudgetAmount int = 2
 
 @minLength(20)
@@ -18,6 +19,7 @@ param budgetStartDate string
 
 @minValue(24)
 @maxValue(999)
+@description('Daily ingestion limit in decimal MB. Azure requires more than 0.023 GB.')
 param dailyIngestionCapMb int
 
 @allowed([
