@@ -21,7 +21,7 @@ export const projects: Project[] = [
       { label: "Source", href: "https://github.com/AntonioRib/queueTunes" },
       {
         label: "Demo",
-        href: "https://happy-ground-0d8a70103.4.azurestaticapps.net/",
+        href: "https://queuetun.es/",
       },
     ],
   },
